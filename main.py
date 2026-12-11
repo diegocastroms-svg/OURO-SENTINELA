@@ -208,7 +208,8 @@ async def enviar_telegram(session, msg):
         return
     url = f"https://api.telegram.org/bot{TOKEN}/sendMessage"
     try:
-        async with session.post(url, json={"chat_id": CHAT_ID, "text": msg},
+        async with session.post(url, json={"chat_id": CHAT_ID, "text": msg,
+                                           "parse_mode": "HTML"},
                                 timeout=aiohttp.ClientTimeout(total=15)) as r:
             if r.status != 200:
                 print("telegram erro", r.status, flush=True)
@@ -258,14 +259,23 @@ async def checar(session, sem, sym, modo, tf, tf_maior, cooldown_seg):
     if time.time() - cooldown.get(chave, 0) < cooldown_seg:
         return
     cooldown[chave] = time.time()
+    icone = "🟢" if sinal["lado"] == "LONG" else "🔴"
+    ativo = sym.replace("USDT", "")
     msg = (
-        f"GERENTE SENTINELA {modo} - {sinal['lado']}\n"
-        f"{sym}  {agora_br()} (Brasilia)\n"
-        f"Entrada: {fmt(sinal['entrada'])}\n"
-        f"Stop: {fmt(sinal['stop'])}\n"
-        f"Alvo 2R: {fmt(sinal['alvo2'])}  |  Alvo 3R: {fmt(sinal['alvo3'])}\n"
-        f"Score: {sinal['score']}/4 - {', '.join(sinal['motivos'])}\n"
-        f"Teste, nao e recomendacao."
+        f"{icone} <b>GERENTE SENTINELA {modo}</b>\n"
+        f"━━━━━━━━━━━━━━\n"
+        f"Ativo: <b>{ativo}/USDT</b>\n"
+        f"Direção: {icone} <b>{sinal['lado']}</b>\n"
+        f"━━━━━━━━━━━━━━\n"
+        f"🎯 <b>Entrada:</b> {fmt(sinal['entrada'])}\n"
+        f"🛑 <b>Stop:</b> {fmt(sinal['stop'])}\n"
+        f"✅ <b>Alvo 2R:</b> {fmt(sinal['alvo2'])}\n"
+        f"✅ <b>Alvo 3R:</b> {fmt(sinal['alvo3'])}\n"
+        f"━━━━━━━━━━━━━━\n"
+        f"⭐ <b>Score:</b> {sinal['score']}/4\n"
+        f"<i>{', '.join(sinal['motivos'])}</i>\n"
+        f"🕐 {agora_br()} (Brasília)\n"
+        f"<i>Teste, não é recomendação.</i>"
     )
     print(msg, flush=True)
     await enviar_telegram(session, msg)
