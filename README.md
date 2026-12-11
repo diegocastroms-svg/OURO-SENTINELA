@@ -6,7 +6,7 @@ Somente monitoramento: **não executa ordens** e não é recomendação de inves
 ## O que ele faz
 
 Procura, nos perpétuos USDT da Binance com volume acima de US$ 20 milhões em 24h
-(top 30 por volume), um ponto de entrada com confirmação:
+(top 20 por volume), um ponto de entrada com confirmação:
 
 - **Divergência de RSI 14** (obrigatória): preço faz fundo mais baixo e o RSI
   faz fundo mais alto (long), ou preço faz topo mais alto e o RSI faz topo
@@ -19,8 +19,8 @@ Só usa **candle fechado**, para o sinal não repintar.
 
 ## Dois modos
 
-- **SCALP**: gráfico de 5 minutos, tendência no 15 minutos. Scan a cada
-  1 minuto, cooldown de 2 horas por moeda e lado.
+- **SCALP**: gráfico de 5 minutos, tendência no 15 minutos. Scan a cada 3 minutos,
+  cooldown de 2 horas por moeda e lado.
 - **SWING**: gráfico de 4 horas, tendência no diário. Checagem de hora em
   hora, cooldown de 24 horas por moeda e lado.
 
