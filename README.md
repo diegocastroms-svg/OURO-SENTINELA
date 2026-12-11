@@ -6,7 +6,7 @@ Somente monitoramento: **não executa ordens** e não é recomendação de inves
 ## O que ele faz
 
 Procura, nos perpétuos USDT da Binance com volume acima de US$ 20 milhões em 24h
-(top 50 por volume), um ponto de entrada com confirmação:
+(top 30 por volume), um ponto de entrada com confirmação:
 
 - **Divergência de RSI 14** (obrigatória): preço faz fundo mais baixo e o RSI
   faz fundo mais alto (long), ou preço faz topo mais alto e o RSI faz topo
