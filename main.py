@@ -266,6 +266,7 @@ async def checar(session, sem, sym, modo, tf, tf_maior, cooldown_seg):
         f"━━━━━━━━━━━━━━\n"
         f"Ativo: <b>{ativo}/USDT</b>\n"
         f"Direção: {icone} <b>{sinal['lado']}</b>\n"
+        f"Gráfico: <b>{'5 minutos' if modo == 'SCALP' else '4 horas'}</b>\n"
         f"━━━━━━━━━━━━━━\n"
         f"🎯 <b>Entrada:</b> {fmt(sinal['entrada'])}\n"
         f"🛑 <b>Stop:</b> {fmt(sinal['stop'])}\n"
