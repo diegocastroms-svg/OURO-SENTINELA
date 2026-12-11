@@ -216,15 +216,22 @@ async def enviar_telegram(session, msg):
         print("telegram excecao", repr(e), flush=True)
 
 
+_universo_cache = {"ts": 0, "simbolos": []}
+
+
 async def universo(session):
+    if _universo_cache["simbolos"] and time.time() - _universo_cache["ts"] < 600:
+        return _universo_cache["simbolos"]
     dados = await get_json(session, FAPI + "/fapi/v1/ticker/24hr")
     bons = [d for d in dados if simbolo_valido(d["symbol"])
             and float(d.get("quoteVolume", 0)) > 20_000_000]
     bons.sort(key=lambda d: float(d["quoteVolume"]), reverse=True)
-    return [d["symbol"] for d in bons[:50]]
+    simbolos = [d["symbol"] for d in bons[:30]]
+    _universo_cache.update(ts=time.time(), simbolos=simbolos)
+    return simbolos
 
 
-async def klines(session, sym, tf, limite=120):
+async def klines(session, sym, tf, limite=100):
     bruto = await get_json(session, FAPI + "/fapi/v1/klines",
                            {"symbol": sym, "interval": tf, "limit": limite})
     # descarta o ultimo candle, ainda aberto: so candle fechado
@@ -271,7 +278,7 @@ async def scan(modo):
     async with aiohttp.ClientSession() as session:
         simbolos = await universo(session)
         print(f"[{agora_br()}] scan {modo}: {len(simbolos)} simbolos", flush=True)
-        sem = asyncio.Semaphore(10)
+        sem = asyncio.Semaphore(5)
         await asyncio.gather(*[
             checar(session, sem, s, modo, tf, tf_maior, cd) for s in simbolos])
     estado["scans"] += 1
@@ -280,7 +287,7 @@ async def scan(modo):
 
 async def loop_principal():
     estado["inicio"] = agora_br()
-    ultimo_swing = 0
+    ultimo_swing = time.time() - 3300  # primeiro swing ~5 min apos subir
     while True:
         try:
             await scan("SCALP")
@@ -288,8 +295,12 @@ async def loop_principal():
                 await scan("SWING")
                 ultimo_swing = time.time()
         except Exception as e:
-            estado["ultimo_erro"] = repr(e)
-            print("erro no loop", repr(e), flush=True)
+            estado["ultimo_erro"] = repr(e)[:200]
+            print("erro no loop", repr(e)[:200], flush=True)
+            if "418" in repr(e) or "429" in repr(e):
+                print("rate limit Binance: pausando 15 min", flush=True)
+                await asyncio.sleep(900)
+                continue
         await asyncio.sleep(60)
 
 
